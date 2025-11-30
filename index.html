@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Naruto App — Full + FF Boost</title>
+<meta name="description" content="Naruto App - background video, auto music, device optimizer & ninja effects.">
+<style>
+  :root{
+    --bg:#0b0b0b;
+    --accent:#ff7a18;
+    --accent-2:#ff3b3b;
+    --glass: rgba(255,255,255,0.04);
+    --panel-w: 360px;
+    --radius:14px;
+    --txt:#fff;
+    --muted-txt: rgba(255,255,255,0.75);
+    --brightness: 1;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;color:var(--txt);background:linear-gradient(180deg,#060606,#0f0f0f);-webkit-font-smoothing:antialiased}
+  .bg-wrap{position:fixed;inset:0;z-index:0;overflow:hidden;background:#000}
+  video#bgvideo{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);min-width:100%;min-height:100%;width:auto;height:auto;object-fit:cover;filter:brightness(var(--brightness));transition:filter .28s ease, transform .25s ease;will-change:transform,filter}
+  .bg-overlay{position:fixed;inset:0;background:linear-gradient(180deg, rgba(0,0,0,0.18), rgba(0,0,0,0.6));z-index:1;pointer-events:none}
+  .ui{position:relative;z-index:3;max-width:1200px;margin:28px auto;display:flex;gap:20px;padding:12px;align-items:flex-start;justify-content:center}
+  .brand{display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.015));backdrop-filter:blur(6px);box-shadow:0 10px 30px rgba(0,0,0,0.6)}
+  .logo{width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,#ffb347,#ff4b2b);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:28px;color:#fff}
+  .brand h1{margin:0;font-size:18px}
+  .brand p{margin:0;font-size:13px;color:var(--muted-txt)}
+  .drawer { width:var(--panel-w); background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.015)); border-radius:var(--radius); padding:16px; box-shadow:0 10px 40px rgba(0,0,0,0.6);backdrop-filter: blur(8px); max-height:80vh; overflow:auto; }
+  .drawer h2{margin:0 0 8px 0;font-size:16px}
+  .row{display:flex;align-items:center;justify-content:space-between;margin:10px 0;gap:12px}
+  button.btn{border:0;padding:8px 12px;border-radius:10px;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,0.4)}
+  .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.08);color:var(--txt)}
+  .small{padding:6px 8px;font-size:13px;border-radius:8px}
+  label.switch{position:relative;display:inline-block;width:46px;height:26px}
+  label.switch input{display:none}
+  .slider{position:absolute;inset:0;background:rgba(255,255,255,0.12);border-radius:26px;transition:all .2s}
+  .slider:before{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;background:#fff;border-radius:50%;transition:transform .22s}
+  label.switch input:checked + .slider{background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+  label.switch input:checked + .slider:before{transform:translateX(20px)}
+  input[type="range"]{width:100%}
+  .hero{flex:1;min-height:260px;border-radius:16px;padding:26px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));box-shadow:0 10px 40px rgba(0,0,0,0.55);backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+  .hero h3{margin:0;font-size:24px}
+  .hero p{margin:0;font-size:14px;color:var(--muted-txt)}
+  .start-overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:6;pointer-events:auto}
+  .start-card{background:rgba(0,0,0,0.6);padding:24px;border-radius:14px;backdrop-filter:blur(6px);text-align:center;color:#fff;box-shadow:0 18px 60px rgba(0,0,0,0.7)}
+  .start-card button{font-size:18px;padding:12px 18px;border-radius:12px}
+  .fab{position:fixed;right:22px;bottom:22px;z-index:5;width:64px;height:64px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 12px 40px rgba(0,0,0,0.6);cursor:pointer}
+  .fab svg{width:28px;height:28px;fill:#fff}
+  .toasts{position:fixed;left:50%;transform:translateX(-50%);top:18px;z-index:10;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+  .toast{min-width:220px;padding:10px 14px;border-radius:10px;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 8px 30px rgba(0,0,0,0.5);pointer-events:auto}
+  .chakra-canvas{position:fixed;inset:0;z-index:4;pointer-events:none;mix-blend-mode:screen}
+  .chakra { position:absolute; width:260px;height:260px;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%) scale(0); background:conic-gradient(from 0deg,#ffb347,#ff7a18,#ff4b2b,#ffb347); filter:blur(12px); opacity:0.95; }
+  .chakra.animate{ animation:chakraPop .9s cubic-bezier(.2,.9,.2,1), chakraRotate 2.4s linear infinite; transform:translate(-50%,-50%) scale(1); }
+  @keyframes chakraPop{0%{transform:translate(-50%,-50%) scale(0)}60%{transform:translate(-50%,-50%) scale(1.06)}100%{transform:translate(-50%,-50%) scale(1)}}
+  @keyframes chakraRotate{from{transform:translate(-50%,-50%) rotate(0deg) scale(1)} to{transform:translate(-50%,-50%) rotate(360deg) scale(1)}}
+  .meta { display:flex; gap:10px; align-items:center; justify-content:center; margin-top:6px; font-size:13px; color:var(--muted-txt) }
+  .clock{font-weight:700;font-size:18px}
+  footer.note{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:5;background:rgba(0,0,0,0.5);padding:8px 12px;border-radius:10px;font-size:13px;color:var(--muted-txt)}
+  @media (max-width:900px){ .ui{flex-direction:column;padding:14px} .drawer{order:2;width:100%} .hero{order:1} .fab{right:14px;bottom:14px;width:56px;height:56px} }
+</style>
+</head>
+<body>
+
+<!-- Background video -->
+<div class="bg-wrap"><video id="bgvideo" playsinline muted loop preload="auto" poster="poster.jpg"><source src="video.mp4" type="video/mp4"></video></div>
+<div class="bg-overlay"></div>
+<div class="chakra-canvas" id="chakraCanvas"></div>
+
+<div class="ui">
+  <div style="display:flex;flex-direction:column;gap:12px;">
+    <div class="brand">
+      <div class="logo">N</div>
+      <div>
+        <h1>Naruto App</h1>
+        <p>Background • Music • Device Optimizer</p>
+        <div class="meta"><div class="clock" id="clock">--:--</div><div id="date" style="opacity:.9;font-size:13px"></div></div>
+      </div>
+    </div>
+
+    <div class="drawer">
+      <h2>Controls & Tối ưu</h2>
+
+      <div class="row"><div>Nhạc nền</div><div style="display:flex;gap:8px"><button class="btn small" id="btnPlay">Play</button><button class="btn ghost small" id="btnMute">Mute</button></div></div>
+      <div class="row"><div>Âm lượng</div><input id="vol" type="range" min="0" max="1" step="0.01" value="0.6"></div>
+      <div class="row"><div>Video</div><div style="display:flex;gap:8px"><button class="btn small" id="btnToggleVideo">Tắt/ Bật</button><button class="btn ghost small" id="btnQuality">480p</button></div></div>
+
+      <hr style="opacity:.06">
+      <div style="font-weight:700;margin-top:6px">Tối ưu thiết bị</div>
+      <div class="row"><div>Tiết kiệm pin</div><label class="switch"><input type="checkbox" id="saveBattery"><span class="slider"></span></label></div>
+      <div class="row"><div>Giảm chuyển động</div><label class="switch"><input type="checkbox" id="reduceMotion"><span class="slider"></span></label></div>
+      <div class="row"><div>Độ sáng</div><input id="brightness" type="range" min="0.5" max="1.2" step="0.01" value="1"></div>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="autoOpt">Tự động tối ưu</button><button class="btn ghost" id="resetBtn">Reset</button></div>
+
+      <hr style="opacity:.06;margin-top:12px">
+      <div style="font-weight:700">Boost & Fun</div>
+      <div class="row"><div>Free RAM</div><button class="btn small" id="freeRam">Bắt đầu</button></div>
+      <div class="row"><div>Boost GPU</div><button class="btn small" id="boostGpu">Bật</button></div>
+      <div class="row"><div>Boost Pin</div><button class="btn ghost small" id="boostBattery">Bật</button></div>
+
+      <hr style="opacity:.06;margin-top:12px">
+      <div style="font-weight:700">Game Boost & Aim</div>
+      <div class="row"><div>Ghìm Tâm</div><label class="switch"><input type="checkbox" id="lockAim"><span class="slider"></span></label></div>
+      <div class="row"><div>Bám đầu</div><label class="switch"><input type="checkbox" id="headLock"><span class="slider"></span></label></div>
+      <div class="row"><div>Nhẹ Tâm</div><label class="switch"><input type="checkbox" id="lightAim"><span class="slider"></span></label></div>
+      <div class="row"><div>Lock Cao</div><label class="switch"><input type="checkbox" id="highLock"><span class="slider"></span></label></div>
+      <div class="row"><div>Mượt Máy</div><label class="switch"><input type="checkbox" id="smoothPerf"><span class="slider"></span></label></div>
+      <div class="row"><div>Chọn phiên bản FF</div><select id="ffVersion" style="flex:1;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.03);color:#fff;border:none"><option value="normal">Free Fire thường</option><option value="max">Free Fire Max</option><option value="ffth">FFTH</option></select></div>
+    </div>
+  </div>
+
+  <div class="hero">
+    <h3>Chào Nam — Naruto App</h3>
+    <p>Nhấn Start để bật nhạc & hiệu ứng. Tùy chỉnh giao diện & tối ưu ngay.</p>
+    <div style="display:flex;gap:10px;margin-top:8px">
+      <button class="btn" id="ctaStart">Start</button>
+      <button class="btn ghost" id="ctaOptimize">Tối ưu nhanh</button>
+    </div>
+    <div style="margin-top:10px;color:var(--muted-txt);font-size:13px" id="statusLine">Sẵn sàng</div>
+  </div>
+</div>
+
+<footer class="note">Naruto App • Thay video.mp4 & music.mp3 để dùng thật</footer>
+<audio id="bgmusic" loop preload="auto"><source src="music.mp3" type="audio/mpeg"></audio>
+
+<script>
+// JS logic (simplified: chỉ mô phỏng các chức năng mới)
+const lockAim=document.getElementById('lockAim'); const headLock=document.getElementById('headLock'); const lightAim=document.getElementById('lightAim');
+const highLock=document.getElementById('highLock'); const smoothPerf=document.getElementById('smoothPerf'); const ffVersion=document.getElementById('ffVersion');
+function toastSim(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2500); console.log(msg); }
+lockAim.addEventListener('change', e=>toastSim('Ghìm Tâm ' + (e.target.checked?'bật':'tắt')));
+headLock.addEventListener('change', e=>toastSim('Bám đầu ' + (e.target.checked?'bật':'tắt')));
+lightAim.addEventListener('change', e=>toastSim('Nhẹ Tâm ' + (e.target.checked?'bật':'tắt')));
+highLock.addEventListener('change', e=>toastSim('Lock Cao ' + (e.target.checked?'bật':'tắt')));
+smoothPerf.addEventListener('change', e=>toastSim('Mượt Máy ' + (e.target.checked?'bật':'tắt')));
+ffVersion.addEventListener('change', e=>toastSim('Phiên bản FF: ' + e.target.options[e.target.selectedIndex].text));
+</script>
+
+</body>
+</html>
